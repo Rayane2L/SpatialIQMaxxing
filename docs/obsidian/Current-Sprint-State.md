@@ -32,7 +32,8 @@ Liens : [[Project-Overview]] · [[Architectural-Decisions]] · [[Pending-Tasks]]
 - **Barre latérale gauche** : situation, objectif, options (interrupteurs : trajectoire prédite, auto-centrage, son ; zoom segmenté), commandes. Repliable sous 1024 px (bouton « Options »).
 - **Aide à la trajectoire désactivée par défaut** (migration du stockage v1 → v2).
 - Suppression des séparateurs « · » dans toute l'UI.
-- Cockpit compact si la fenêtre fait moins de 820 px de haut.
+- Cockpit (volant, boîte, pédales) dans une colonne à droite : le terrain garde toute la hauteur de la fenêtre. Version compacte sous 700 px de haut.
+- Correctif : la ligne du terrain grandissait avec le contenu de la barre latérale (canvas plus haut que la fenêtre, voiture hors champ) → `minmax(0,1fr)` sur les lignes et colonnes de la grille.
 
 ## Points d'attention ⚠️
 - Les niveaux 6 & 9 ont une clearance de référence de 9–11 cm : très durs à la main, à valider en playtest (élargir de 10 cm si frustrant).

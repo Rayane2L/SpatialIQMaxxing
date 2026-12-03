@@ -30,7 +30,7 @@ export function ParkingScreen({ levelId, onExit, onLevel }: Props) {
   const hint = useParking((s) => s.hint);
   const record = useProgress((s) => s.record);
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const compact = useShortViewport(820);
+  const compact = useShortViewport(700);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
 
@@ -78,7 +78,7 @@ export function ParkingScreen({ levelId, onExit, onLevel }: Props) {
   const spec = vehicleById(level.vehicle);
 
   return (
-    <div className="grid h-full grid-rows-[auto_1fr_auto] bg-ink-0">
+    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-ink-0">
       {/* top bar */}
       <header className="flex items-center gap-6 border-b border-ink-3 px-5 py-3">
         <button onClick={onExit} className="flex items-center gap-2 text-[12px] text-fg-lo transition-colors hover:text-fg-hi">
@@ -100,9 +100,9 @@ export function ParkingScreen({ levelId, onExit, onLevel }: Props) {
         </button>
       </header>
 
-      <div className="relative grid min-h-0 grid-cols-1 lg:grid-cols-[296px_1fr]">
+      <div className="relative grid min-h-0 grid-cols-[minmax(0,1fr)_224px] grid-rows-[minmax(0,1fr)] lg:grid-cols-[296px_minmax(0,1fr)_224px]">
         <div
-          className={`${optionsOpen ? 'flex' : 'hidden'} absolute inset-y-0 left-0 z-20 w-[296px] shadow-[24px_0_60px_-20px_rgba(0,0,0,0.8)] lg:static lg:z-auto lg:flex lg:shadow-none`}
+          className={`${optionsOpen ? 'flex' : 'hidden'} absolute inset-y-0 left-0 z-20 min-h-0 w-[296px] overflow-hidden shadow-[24px_0_60px_-20px_rgba(0,0,0,0.8)] lg:static lg:z-auto lg:flex lg:shadow-none`}
         >
           <Sidebar level={level} specLabel={spec.label} dims={`${spec.length.toFixed(2)} × ${spec.width.toFixed(2)} m`} />
         </div>
@@ -127,14 +127,17 @@ export function ParkingScreen({ levelId, onExit, onLevel }: Props) {
             </div>
           )}
         </div>
+
+        {/* cockpit — right column so the playfield keeps the full height */}
+        <aside className="flex min-h-0 flex-col items-center justify-center gap-5 overflow-y-auto overflow-x-hidden border-l border-ink-3 bg-ink-1 px-3 py-4">
+          <SteeringWheel size={compact ? 140 : 176} target={wheelTarget} />
+          <div className="flex items-end gap-3">
+            <GearSelector compact={compact} />
+            <Pedals compact={compact} />
+          </div>
+        </aside>
       </div>
 
-      {/* cockpit */}
-      <footer className="flex items-end justify-center gap-10 border-t border-ink-3 bg-ink-1 px-6 py-3">
-        <GearSelector compact={compact} />
-        <SteeringWheel size={compact ? 128 : 168} target={wheelTarget} />
-        <Pedals compact={compact} />
-      </footer>
     </div>
   );
 }

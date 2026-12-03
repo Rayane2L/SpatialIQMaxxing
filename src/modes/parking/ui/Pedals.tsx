@@ -38,7 +38,7 @@ function Pedal({ kind, label, hotkey, compact }: { kind: PedalKind; label: strin
     <div className="flex flex-col items-center gap-1.5">
       <div
         ref={ref}
-        className={`relative ${compact ? 'h-24 w-12' : 'h-32 w-14'} cursor-ns-resize touch-none overflow-hidden rounded-sm border border-ink-4 bg-ink-2 transition-[border-color] duration-150 hover:border-ink-5`}
+        className={`relative ${compact ? 'h-24 w-10' : 'h-28 w-11'} cursor-ns-resize touch-none overflow-hidden rounded-sm border border-ink-4 bg-ink-2 transition-[border-color] duration-150 hover:border-ink-5`}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -59,8 +59,8 @@ function Pedal({ kind, label, hotkey, compact }: { kind: PedalKind; label: strin
         />
         <div className="absolute inset-x-0 h-px" style={{ top: `${shown * 100}%`, background: color, opacity: shown > 0.01 ? 1 : 0 }} />
       </div>
-      <span className="font-mono text-[10px] tracking-[0.14em] text-fg-lo">
-        {label} <span className="text-fg-faint">{hotkey}</span>
+      <span className="whitespace-nowrap font-mono text-[10px] tracking-[0.1em] text-fg-lo" title={`Touche ${hotkey}`}>
+        {label}
       </span>
       <span className="font-mono text-[10px] tabular-nums text-fg-mid">{Math.round(shown * 100).toString().padStart(3, ' ')}%</span>
     </div>
@@ -69,7 +69,7 @@ function Pedal({ kind, label, hotkey, compact }: { kind: PedalKind; label: strin
 
 export function Pedals({ compact }: { compact?: boolean }) {
   return (
-    <div className="flex gap-3">
+    <div className="flex gap-2">
       <Pedal kind="brake" label="FREIN" hotkey="↓" compact={compact} />
       <Pedal kind="throttle" label="GAZ" hotkey="↑" compact={compact} />
     </div>

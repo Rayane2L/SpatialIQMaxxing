@@ -22,7 +22,7 @@ export function GearSelector({ compact }: { compact?: boolean }) {
             <button
               key={g}
               onClick={() => setGear(g)}
-              className={`relative flex ${compact ? 'h-8' : 'h-10'} w-24 items-center justify-between bg-ink-2 px-3 text-left transition-colors duration-150 hover:bg-ink-3 focus-visible:outline-1 focus-visible:outline-accent`}
+              className={`relative flex ${compact ? 'h-8' : 'h-10'} w-[88px] items-center justify-between bg-ink-2 px-3 text-left transition-colors duration-150 hover:bg-ink-3 focus-visible:outline-1 focus-visible:outline-accent`}
             >
               {active && (
                 <motion.span
