@@ -10,6 +10,10 @@ interface Settings {
   /** Steering wheel self-centres with speed when released (real-car caster). */
   autoCenter: boolean;
   zoom: ZoomId;
+  /** Mode 2: show friction / proximity points. */
+  showContacts: boolean;
+  /** Mode 2: rotation keys turn by 15° steps instead of continuously. */
+  snapRotation: boolean;
 }
 
 interface ProgressState {
@@ -24,7 +28,7 @@ export const useProgress = create<ProgressState>()(
   persist(
     (set) => ({
       results: {},
-      settings: { sound: true, assistPath: false, autoCenter: false, zoom: 'near' },
+      settings: { sound: true, assistPath: false, autoCenter: false, zoom: 'near', showContacts: true, snapRotation: true },
       record: (r) =>
         set((s) => {
           const prev = s.results[r.levelId];
@@ -36,11 +40,12 @@ export const useProgress = create<ProgressState>()(
     }),
     {
       name: 'siq-progress',
-      version: 2,
+      version: 3,
       // v2: trajectory assist now off by default, zoom preset added
       migrate: (persisted, version) => {
         const st = persisted as ProgressState;
         if (version < 2) st.settings = { ...st.settings, assistPath: false, zoom: 'near' };
+        if (version < 3) st.settings = { ...st.settings, showContacts: true, snapRotation: true };
         return st;
       },
     },

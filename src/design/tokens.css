@@ -28,6 +28,18 @@
   --color-world-car-glass: #1b2128;
   --color-world-npc-body: #34383e;
   --color-world-shadow: #00000080;
+  --color-space-floor: #181b1f;
+  --color-space-floor-line: #22262b;
+  --color-space-wall: #343a42;
+  --color-space-wall-edge: #566070;
+  --color-space-ceiling-edge: #3a4049;
+  --color-space-wood: #a39887;
+  --color-space-laminate: #c8c4bb;
+  --color-space-fabric: #838b95;
+  --color-space-metal: #2c3036;
+  --color-space-axis-x: #c96a62;
+  --color-space-axis-y: #7fae86;
+  --color-space-axis-z: #6f9fc6;
   --font-ui: 'Inter Tight Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --text-micro: 10px;

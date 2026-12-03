@@ -118,7 +118,6 @@ export function MainMenu({ onParking, onMoving }: Props) {
           body="Faire passer des meubles complexes par couloirs, escaliers et portes en les tournant selon les trois axes."
           skills={['Rotation mentale 3D', 'Collisions mesh', 'Planification']}
           onClick={onMoving}
-          soon
           art={<MovingArt />}
           delay={0.18}
         />

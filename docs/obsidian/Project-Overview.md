@@ -19,10 +19,10 @@ Liens : [[Architectural-Decisions]] · [[Current-Sprint-State]] · [[Pending-Tas
 - Campagne de 10 niveaux en situations concrètes (supermarché → vieille ville), étoiles 1–3, déblocage séquentiel.
 - **Indices en cas d'échec** escaladés : texte → overlay visuel (point de pivot, angle de volant cible) → trajectoire fantôme de référence.
 
-### Mode 2 — Déménagement 3D (à venir)
-- Manipulateur 3D (gizmo + clavier) : Pitch / Roll / Yaw + translations fines.
-- Faire passer des meubles complexes (table en L, canapé d'angle, armoire à pieds) par couloirs, escaliers, portes.
-- Collisions mesh↔mesh via **Rapier (Wasm)** + visualisation des points de friction.
+### Mode 2 — Déménagement 3D
+- Manipulateur 3D (arcs + flèches) et clavier : X / Y / Z pour tourner autour de l'axe du même nom, flèches et Page↑/↓ pour déplacer.
+- 4 niveaux : bibliothèque, bureau d'angle en L, canapé dans un couloir en L, armoire sur pieds en cave.
+- Collisions exactes via **Rapier (Wasm)** en requêtes de formes ; le meuble s'arrête au contact, points de friction affichés.
 
 ## Stack
 | Couche | Choix |
@@ -43,7 +43,7 @@ src/
   core/math/      vec2, OBB, SAT
   design/tokens/  figma-tokens.json → build-tokens.ts → tokens.css + tokens.ts
   modes/parking/  physics · levels · hints · render · loop · store · ui
-  modes/moving/   placeholder Mode 2
+  modes/moving/   physics (Rapier) · levels · engine · store · scene (R3F) · ui
   audio/          SFX synthétisés WebAudio
 ```
 

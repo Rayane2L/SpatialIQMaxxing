@@ -37,6 +37,20 @@ export const tokens = {
       "car-glass": "#1b2128",
       "npc-body": "#34383e",
       "shadow": "#00000080"
+    },
+    "space": {
+      "floor": "#181b1f",
+      "floor-line": "#22262b",
+      "wall": "#343a42",
+      "wall-edge": "#566070",
+      "ceiling-edge": "#3a4049",
+      "wood": "#a39887",
+      "laminate": "#c8c4bb",
+      "fabric": "#838b95",
+      "metal": "#2c3036",
+      "axis-x": "#c96a62",
+      "axis-y": "#7fae86",
+      "axis-z": "#6f9fc6"
     }
   },
   "font": {

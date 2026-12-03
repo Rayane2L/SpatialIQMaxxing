@@ -35,6 +35,18 @@ Liens : [[Project-Overview]] · [[Architectural-Decisions]] · [[Pending-Tasks]]
 - Cockpit (volant, boîte, pédales) dans une colonne à droite : le terrain garde toute la hauteur de la fenêtre. Version compacte sous 700 px de haut.
 - Correctif : la ligne du terrain grandissait avec le contenu de la barre latérale (canvas plus haut que la fenêtre, voiture hors champ) → `minmax(0,1fr)` sur les lignes et colonnes de la grille.
 
+## Session 3 (2026-12-03) — Mode 2 Déménagement 3D
+- Branche **`feat/moving-3d`** (créée depuis `feat/parking-proto`).
+- Collisions Rapier par requêtes de formes, balayage au mm, points de friction colorés selon la distance (rouge = contact, ambre < 3 cm, bleu < 8 cm).
+- 4 niveaux : bibliothèque (porte 83 cm), bureau d'angle en L (sur la tranche), canapé dans un couloir en L (à la verticale dans l'angle), armoire sur pieds en cave (sur le côté pour la porte, sur le dos avant de la relever sous la voûte, arrivée debout obligatoire).
+- Manipulation : manipulateur 3D (arcs = rotation, flèches = translation), flèches clavier relatives à la caméra, Page↑/↓ pour monter, **X / Y / Z** tournent autour de l'axe du même nom (Maj = sens inverse, Alt = fin), crans de 15° par défaut, **A** aligne sur les axes, boutons ±90° par axe.
+- Indices : texte → texte + poses clés en fantôme → démonstration animée en boucle (touche **H**).
+- Barre latérale (situation, objectif, options, commandes) et colonne de contrôle à droite (orientation, position, indices), comme le parking.
+- Primitives d'UI partagées extraites dans `src/app/ui/primitives.tsx`.
+- Vérifié dans Chrome : rendu, blocage contre le mur, passage de la porte après rotation, validation 3 étoiles, indices et fantômes.
+- **Lisibilité des rotations** (retour « pas assez intuitif ») : manipulateur aligné sur le monde (ses arcs = touches X/Y/Z et angles affichés), pastille de touche colorée sur chaque arc (s'allume à l'appui, flèche inversée avec Maj), légende des touches en bas à gauche de la scène, touches X/Y/Z dans les lignes d'orientation.
+- ⚠️ drei : un `<Html>` enfant de `PivotControls` ne se monte pas (le premier enfant Html disparaît) → les pastilles sont dans un groupe frère qui suit la position du meuble.
+
 ## Points d'attention ⚠️
 - Les niveaux 6 & 9 ont une clearance de référence de 9–11 cm : très durs à la main, à valider en playtest (élargir de 10 cm si frustrant).
 - Hook debug dev : `window.__siq` (store Zustand) — absent en prod.
@@ -43,4 +55,4 @@ Liens : [[Project-Overview]] · [[Architectural-Decisions]] · [[Pending-Tasks]]
 
 ## Prochaine session — reprendre ici
 1. Playtest manuel des 10 niveaux, ajuster tolérances.
-2. Démarrer le Mode 2 (voir [[Pending-Tasks]]).
+2. Playtest du Mode 2 à la souris (manipulateur) et calibrage des seuils d'étoiles.

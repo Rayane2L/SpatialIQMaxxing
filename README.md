@@ -3,7 +3,7 @@
 Entraînement cognitif visuo-spatial : rotation mentale 3D, estimation de gabarits, coordination visuo-motrice, trajectoires cinématiques.
 
 - **Mode 1 — Auto-Parking** (jouable) : volant virtuel multi-tours, pédales analogiques, boîte D/N/R, physique d'Ackermann, 10 niveaux en situations réelles, indices progressifs en cas d'échec.
-- **Mode 2 — Déménagement 3D** (à venir) : meubles complexes à faire passer par couloirs, escaliers et portes (Rapier).
+- **Mode 2 — Déménagement 3D** (jouable) : bibliothèque, bureau en L, canapé et armoire à faire passer par portes et couloirs en les tournant dans l'espace, collisions exactes Rapier, indices avec démonstration fantôme.
 
 ## Démarrer
 

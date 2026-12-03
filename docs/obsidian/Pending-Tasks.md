@@ -16,12 +16,14 @@ Liens : [[Current-Sprint-State]] · [[Architectural-Decisions]]
 - [ ] Mesure d'accessibilité : focus clavier visible sur le volant, annonce ARIA du statut.
 
 ## P1 — Mode 2 : Déménagement 3D
-- [ ] Scène R3F + `@react-three/rapier` (types prêts : `core/types/furniture.ts`).
-- [ ] Gizmo custom pitch/roll/yaw + translations fines (pas de 1 cm / 1°), raccourcis clavier.
-- [ ] Meubles composés : table en L, canapé d'angle, armoire à pieds, piano.
-- [ ] Niveaux : couloir en L, porte 80 cm, escalier tournant, trémie.
-- [ ] Visualisation des points de friction (contact manifolds Rapier → halos).
-- [ ] Indices analogues au parking (axe de rotation suggéré, fantôme).
+- [x] Scène R3F + collisions Rapier (requêtes de formes, balayage).
+- [x] Manipulateur 3D + raccourcis X/Y/Z, crans de 15°.
+- [x] 4 meubles composés et 4 niveaux vérifiés par tests.
+- [x] Points de friction et indices escaladés avec fantôme.
+- [ ] Escalier tournant / trémie, piano, canapé d'angle.
+- [ ] Murs en coupe automatique quand ils masquent le meuble (au lieu de la transparence globale).
+- [ ] Rejouer la partie du joueur, comparer à la solution.
+- [ ] Mesurer les performances du balayage sur de longues rotations au manipulateur.
 
 ## P2 — Plateforme
 - [ ] Synchronisation Figma : brancher l'export Variables → `figma-tokens.json` (CI ou script).

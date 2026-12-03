@@ -2,66 +2,266 @@
   "$description": "Source of truth for SpatialIQMaxxing design tokens. W3C Design Tokens format — compatible with Figma Variables export (via Tokens Studio / variables2json). Run `npm run tokens` after editing.",
   "color": {
     "ink": {
-      "0": { "$type": "color", "$value": "#0a0b0d", "$description": "App background" },
-      "1": { "$type": "color", "$value": "#101215", "$description": "Panel surface" },
-      "2": { "$type": "color", "$value": "#16191d", "$description": "Raised surface / control" },
-      "3": { "$type": "color", "$value": "#1e2227", "$description": "Hairline" },
-      "4": { "$type": "color", "$value": "#2a2f36", "$description": "Strong line / disabled" },
-      "5": { "$type": "color", "$value": "#3a4049", "$description": "Hover line" }
+      "0": {
+        "$type": "color",
+        "$value": "#0a0b0d",
+        "$description": "App background"
+      },
+      "1": {
+        "$type": "color",
+        "$value": "#101215",
+        "$description": "Panel surface"
+      },
+      "2": {
+        "$type": "color",
+        "$value": "#16191d",
+        "$description": "Raised surface / control"
+      },
+      "3": {
+        "$type": "color",
+        "$value": "#1e2227",
+        "$description": "Hairline"
+      },
+      "4": {
+        "$type": "color",
+        "$value": "#2a2f36",
+        "$description": "Strong line / disabled"
+      },
+      "5": {
+        "$type": "color",
+        "$value": "#3a4049",
+        "$description": "Hover line"
+      }
     },
     "fg": {
-      "hi": { "$type": "color", "$value": "#e7e9ec" },
-      "mid": { "$type": "color", "$value": "#a1a7b0" },
-      "lo": { "$type": "color", "$value": "#6a717b" },
-      "faint": { "$type": "color", "$value": "#454b54" }
+      "hi": {
+        "$type": "color",
+        "$value": "#e7e9ec"
+      },
+      "mid": {
+        "$type": "color",
+        "$value": "#a1a7b0"
+      },
+      "lo": {
+        "$type": "color",
+        "$value": "#6a717b"
+      },
+      "faint": {
+        "$type": "color",
+        "$value": "#454b54"
+      }
     },
     "accent": {
-      "DEFAULT": { "$type": "color", "$value": "#e8a33d", "$description": "Signal amber — single brand accent" },
-      "dim": { "$type": "color", "$value": "#8c6327" },
-      "ghost": { "$type": "color", "$value": "#e8a33d1f" }
+      "DEFAULT": {
+        "$type": "color",
+        "$value": "#e8a33d",
+        "$description": "Signal amber — single brand accent"
+      },
+      "dim": {
+        "$type": "color",
+        "$value": "#8c6327"
+      },
+      "ghost": {
+        "$type": "color",
+        "$value": "#e8a33d1f"
+      }
     },
     "signal": {
-      "ok": { "$type": "color", "$value": "#7db58e" },
-      "warn": { "$type": "color", "$value": "#d6a646" },
-      "err": { "$type": "color", "$value": "#d0625b" },
-      "info": { "$type": "color", "$value": "#6fa8c7", "$description": "Predicted trajectory / guidance" }
+      "ok": {
+        "$type": "color",
+        "$value": "#7db58e"
+      },
+      "warn": {
+        "$type": "color",
+        "$value": "#d6a646"
+      },
+      "err": {
+        "$type": "color",
+        "$value": "#d0625b"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#6fa8c7",
+        "$description": "Predicted trajectory / guidance"
+      }
     },
     "world": {
-      "asphalt": { "$type": "color", "$value": "#15171a" },
-      "asphalt-2": { "$type": "color", "$value": "#1a1d21" },
-      "concrete": { "$type": "color", "$value": "#24272b" },
-      "paint": { "$type": "color", "$value": "#cfcabd" },
-      "paint-dim": { "$type": "color", "$value": "#6d6a62" },
-      "curb": { "$type": "color", "$value": "#3b3e43" },
-      "car-body": { "$type": "color", "$value": "#c9ccd1" },
-      "car-glass": { "$type": "color", "$value": "#1b2128" },
-      "npc-body": { "$type": "color", "$value": "#34383e" },
-      "shadow": { "$type": "color", "$value": "#00000080" }
+      "asphalt": {
+        "$type": "color",
+        "$value": "#15171a"
+      },
+      "asphalt-2": {
+        "$type": "color",
+        "$value": "#1a1d21"
+      },
+      "concrete": {
+        "$type": "color",
+        "$value": "#24272b"
+      },
+      "paint": {
+        "$type": "color",
+        "$value": "#cfcabd"
+      },
+      "paint-dim": {
+        "$type": "color",
+        "$value": "#6d6a62"
+      },
+      "curb": {
+        "$type": "color",
+        "$value": "#3b3e43"
+      },
+      "car-body": {
+        "$type": "color",
+        "$value": "#c9ccd1"
+      },
+      "car-glass": {
+        "$type": "color",
+        "$value": "#1b2128"
+      },
+      "npc-body": {
+        "$type": "color",
+        "$value": "#34383e"
+      },
+      "shadow": {
+        "$type": "color",
+        "$value": "#00000080"
+      }
+    },
+    "space": {
+      "floor": {
+        "$type": "color",
+        "$value": "#181b1f",
+        "$description": "Mode 2 floor"
+      },
+      "floor-line": {
+        "$type": "color",
+        "$value": "#22262b"
+      },
+      "wall": {
+        "$type": "color",
+        "$value": "#343a42",
+        "$description": "Mode 2 walls (rendered translucent)"
+      },
+      "wall-edge": {
+        "$type": "color",
+        "$value": "#566070"
+      },
+      "ceiling-edge": {
+        "$type": "color",
+        "$value": "#3a4049"
+      },
+      "wood": {
+        "$type": "color",
+        "$value": "#a39887"
+      },
+      "laminate": {
+        "$type": "color",
+        "$value": "#c8c4bb"
+      },
+      "fabric": {
+        "$type": "color",
+        "$value": "#838b95"
+      },
+      "metal": {
+        "$type": "color",
+        "$value": "#2c3036"
+      },
+      "axis-x": {
+        "$type": "color",
+        "$value": "#c96a62",
+        "$description": "Gizmo / X axis"
+      },
+      "axis-y": {
+        "$type": "color",
+        "$value": "#7fae86",
+        "$description": "Gizmo / Y axis"
+      },
+      "axis-z": {
+        "$type": "color",
+        "$value": "#6f9fc6",
+        "$description": "Gizmo / Z axis"
+      }
     }
   },
   "font": {
-    "ui": { "$type": "fontFamily", "$value": "'Inter Tight Variable', ui-sans-serif, system-ui, sans-serif" },
-    "mono": { "$type": "fontFamily", "$value": "'JetBrains Mono Variable', ui-monospace, monospace" }
+    "ui": {
+      "$type": "fontFamily",
+      "$value": "'Inter Tight Variable', ui-sans-serif, system-ui, sans-serif"
+    },
+    "mono": {
+      "$type": "fontFamily",
+      "$value": "'JetBrains Mono Variable', ui-monospace, monospace"
+    }
   },
   "text": {
-    "micro": { "$type": "dimension", "$value": "10px" },
-    "xs": { "$type": "dimension", "$value": "11px" },
-    "sm": { "$type": "dimension", "$value": "13px" },
-    "base": { "$type": "dimension", "$value": "15px" },
-    "lg": { "$type": "dimension", "$value": "19px" },
-    "xl": { "$type": "dimension", "$value": "26px" },
-    "display": { "$type": "dimension", "$value": "44px" }
+    "micro": {
+      "$type": "dimension",
+      "$value": "10px"
+    },
+    "xs": {
+      "$type": "dimension",
+      "$value": "11px"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "13px"
+    },
+    "base": {
+      "$type": "dimension",
+      "$value": "15px"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "19px"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "26px"
+    },
+    "display": {
+      "$type": "dimension",
+      "$value": "44px"
+    }
   },
   "spacing": {
-    "DEFAULT": { "$type": "dimension", "$value": "4px", "$description": "Base grid unit" }
+    "DEFAULT": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "Base grid unit"
+    }
   },
   "radius": {
-    "xs": { "$type": "dimension", "$value": "2px" },
-    "sm": { "$type": "dimension", "$value": "3px" },
-    "md": { "$type": "dimension", "$value": "4px" }
+    "xs": {
+      "$type": "dimension",
+      "$value": "2px"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "3px"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "4px"
+    }
   },
   "ease": {
-    "out-expo": { "$type": "cubicBezier", "$value": [0.16, 1, 0.3, 1] },
-    "in-out": { "$type": "cubicBezier", "$value": [0.65, 0, 0.35, 1] }
+    "out-expo": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.16,
+        1,
+        0.3,
+        1
+      ]
+    },
+    "in-out": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.65,
+        0,
+        0.35,
+        1
+      ]
+    }
   }
 }

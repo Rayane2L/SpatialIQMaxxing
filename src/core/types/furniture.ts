@@ -1,61 +1,81 @@
 /**
- * Mode 2 (Déménagement 3D) domain types. Engine: @react-three/rapier.
- * A piece of furniture is a compound of convex parts so Rapier can build
- * exact compound colliders (cuboid / convex hull) instead of a coarse box.
+ * Mode 2 (Déménagement 3D) domain types.
+ * World: metres, Y up (three.js convention). Floor at y = 0.
+ * Collision engine: Rapier (Wasm) shape queries on compound cuboids.
  */
-import type { OBB } from './geometry';
 
-export interface Vec3 {
-  readonly x: number;
-  readonly y: number;
-  readonly z: number;
+export type Vec3Tuple = readonly [number, number, number];
+/** Quaternion as [x, y, z, w]. */
+export type QuatTuple = readonly [number, number, number, number];
+
+export interface Pose3 {
+  readonly position: Vec3Tuple;
+  readonly quaternion: QuatTuple;
 }
 
-/** Euler angles in radians, order XYZ. pitch = X, yaw = Y, roll = Z. */
-export interface Euler3 {
-  readonly pitch: number;
-  readonly yaw: number;
-  readonly roll: number;
+export type FurnitureMaterial = 'wood' | 'fabric' | 'metal' | 'laminate';
+
+/**
+ * Convex part of a piece of furniture, in the furniture's local frame
+ * (origin = centre of its bounding box). Parts may be visual-only or
+ * collision-only, so a bookcase can look like boards but collide as a solid box.
+ */
+export interface FurniturePart {
+  readonly size: Vec3Tuple;
+  readonly offset: Vec3Tuple;
+  readonly material: FurnitureMaterial;
+  /** Default true. */
+  readonly collide?: boolean;
+  /** Default true. */
+  readonly visual?: boolean;
 }
 
-export type FurniturePart =
-  | { readonly kind: 'box'; readonly size: Vec3; readonly offset: Vec3; readonly rotation?: Euler3 }
-  | { readonly kind: 'cylinder'; readonly radius: number; readonly height: number; readonly offset: Vec3 }
-  | { readonly kind: 'hull'; readonly points: readonly Vec3[]; readonly offset: Vec3 };
-
-export type FurnitureArchetype = 'l-table' | 'corner-sofa' | 'wardrobe' | 'bookshelf' | 'armchair' | 'piano';
+export type FurnitureArchetype = 'bookcase' | 'l-desk' | 'sofa' | 'wardrobe';
 
 export interface Furniture {
   readonly id: string;
   readonly name: string;
   readonly archetype: FurnitureArchetype;
+  /** Bounding dimensions (width x, height y, depth z) for display. */
+  readonly dims: Vec3Tuple;
   readonly parts: readonly FurniturePart[];
-  readonly massKg: number;
-  /** Floor footprint for 2D minimap / quick broad-phase. */
-  readonly footprint: OBB;
-  /** Optional detailed render mesh (glTF). Collision always uses `parts`. */
-  readonly meshUrl?: string;
 }
 
-export interface Transform3 {
-  readonly position: Vec3;
-  readonly rotation: Euler3;
+export type ArchKind = 'floor' | 'wall' | 'ceiling' | 'lintel';
+
+/** Axis-aligned architectural box (walls, floor, ceiling, door lintels). */
+export interface ArchBox {
+  readonly id: string;
+  readonly kind: ArchKind;
+  readonly label: string;
+  readonly center: Vec3Tuple;
+  readonly size: Vec3Tuple;
 }
 
-export type ArchitectureElement =
-  | { readonly kind: 'wall'; readonly size: Vec3; readonly transform: Transform3 }
-  | { readonly kind: 'door-frame'; readonly opening: { readonly width: number; readonly height: number }; readonly transform: Transform3 }
-  | { readonly kind: 'stairs'; readonly steps: number; readonly rise: number; readonly run: number; readonly width: number; readonly transform: Transform3 };
+export interface GoalZone {
+  readonly center: Vec3Tuple;
+  readonly size: Vec3Tuple;
+  /** Furniture must stand on its feet (local +Y ≈ world +Y). */
+  readonly upright?: boolean;
+}
 
 export interface MovingLevel {
   readonly id: string;
   readonly index: number;
   readonly title: string;
   readonly situation: string;
+  readonly difficulty: 1 | 2 | 3 | 4 | 5;
   readonly furniture: Furniture;
-  readonly start: Transform3;
-  /** Target zone the furniture must fully enter. */
-  readonly goal: { readonly center: Vec3; readonly size: Vec3 };
-  readonly architecture: readonly ArchitectureElement[];
-  readonly constraints: { readonly maxContacts?: number; readonly timeLimit?: number };
+  readonly start: Pose3;
+  readonly goal: GoalZone;
+  readonly architecture: readonly ArchBox[];
+  readonly briefing: readonly string[];
+  /** Escalating hints: [tier 1 text, tier 2 text]. Tier 2 also shows `solution` key poses. */
+  readonly hints: readonly [string, string];
+  /** Reference path: poses interpolated linearly / by slerp. Verified collision-free in tests. */
+  readonly solution: readonly Pose3[];
+  /** Indices into `solution` shown as ghost poses at hint tier 2. */
+  readonly keyPoses: readonly number[];
+  readonly par: { readonly time: number; readonly frictions: number };
+  readonly camera: { readonly position: Vec3Tuple; readonly target: Vec3Tuple };
 }

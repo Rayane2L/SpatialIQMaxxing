@@ -44,5 +44,10 @@ Retour : [[Project-Overview]] · État : [[Current-Sprint-State]]
 - `hints/hintEngine.ts` : règles physiques (déport avant extérieur, coupe intérieure arrière, contre-braquage tardif en créneau, impact frontal = arrêt tardif via la normale de contact…).
 - Paliers par niveau : 1 = texte · 2 = + points de pivot + angle cible sur le volant · 3 = + trajectoire fantôme.
 
-## ADR-008 — Mode 2 : Rapier compound colliders
-- Meubles = `FurniturePart[]` convexes (box / cylinder / hull) → colliders composés Rapier, jamais de trimesh dynamique (instable). Mesh glTF optionnel pour le rendu seulement.
+## ADR-008 — Mode 2 : Rapier comme moteur de requêtes géométriques
+- **Contexte** : le joueur *porte* le meuble ; on ne veut ni gravité ni rebonds, mais une interdiction stricte de traverser les murs et un retour précis sur les contacts.
+- **Décision** : `@dimforge/rapier3d-compat` utilisé **sans simulation dynamique**, uniquement pour des requêtes forme-contre-forme (`intersectsShape`, `contactShape` avec distance de prédiction). Meubles = cuboïdes composés (`FurniturePart`, certains visuels seulement ou collision seulement) ; architecture = boîtes alignées sur les axes.
+- **Balayage** (`CollisionWorld.sweep`) : chaque mouvement demandé (clavier, manipulateur, boutons ±90°) est découpé pour qu'aucun point du meuble ne bouge de plus de 8 mm par sous-pas, puis affiné par dichotomie au contact (~0,5 mm). Le meuble s'arrête au premier contact, jamais d'interpénétration.
+- **Frottements** = nombre d'épisodes de blocage (le sol est exclu : poser le meuble n'est pas une faute).
+- Le manipulateur est le `PivotControls` de drei, en mode contrôlé (`autoTransform={false}`, matrice partagée recomposée chaque frame) : chaque glisser est validé par le balayage avant d'être appliqué.
+- **Solutions de référence** : suites de poses par niveau (position + rotations autour des axes du monde via `pose()`), testées sans collision dans `levels.test.ts`, qui vérifie aussi qu'un transport en ligne droite est bloqué (une rotation est obligatoire).
