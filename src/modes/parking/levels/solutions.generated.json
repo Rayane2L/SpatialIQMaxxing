@@ -1,0 +1,232 @@
+{
+  "supermarche-vide": [
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 7.1
+    },
+    {
+      "gear": "D",
+      "wheelDeg": -446.25,
+      "distance": 7.146
+    },
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 0.601
+    }
+  ],
+  "bataille-arriere": [
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 9.8
+    },
+    {
+      "gear": "D",
+      "wheelDeg": 210,
+      "distance": 3.5
+    },
+    {
+      "gear": "R",
+      "wheelDeg": -525,
+      "distance": 4.586
+    },
+    {
+      "gear": "R",
+      "wheelDeg": 0,
+      "distance": 4.026
+    }
+  ],
+  "creneau-residentiel": [
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 18.5
+    },
+    {
+      "gear": "R",
+      "wheelDeg": 525,
+      "distance": 3.078
+    },
+    {
+      "gear": "R",
+      "wheelDeg": 0,
+      "distance": 0.2
+    },
+    {
+      "gear": "R",
+      "wheelDeg": -525,
+      "distance": 3.078
+    },
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 0.71
+    }
+  ],
+  "epi-45": [
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 6.2
+    },
+    {
+      "gear": "D",
+      "wheelDeg": -288.75,
+      "distance": 5.847
+    },
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 3.139
+    }
+  ],
+  "souterrain": [
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 16.85
+    },
+    {
+      "gear": "D",
+      "wheelDeg": 210,
+      "distance": 3
+    },
+    {
+      "gear": "R",
+      "wheelDeg": -525,
+      "distance": 4.764
+    },
+    {
+      "gear": "R",
+      "wheelDeg": 0,
+      "distance": 3.618
+    }
+  ],
+  "garage": [
+    {
+      "gear": "D",
+      "wheelDeg": -420,
+      "distance": 3.2
+    },
+    {
+      "gear": "D",
+      "wheelDeg": 393.75,
+      "distance": 2.714
+    },
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 7.846
+    }
+  ],
+  "livraison": [
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 24.2
+    },
+    {
+      "gear": "D",
+      "wheelDeg": 576,
+      "distance": 1.5
+    },
+    {
+      "gear": "R",
+      "wheelDeg": -576,
+      "distance": 5.851
+    },
+    {
+      "gear": "R",
+      "wheelDeg": 0,
+      "distance": 4.367
+    }
+  ],
+  "creneau-centre-ville": [
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 18.9
+    },
+    {
+      "gear": "R",
+      "wheelDeg": 525,
+      "distance": 3.078
+    },
+    {
+      "gear": "R",
+      "wheelDeg": 0,
+      "distance": 0.2
+    },
+    {
+      "gear": "R",
+      "wheelDeg": -525,
+      "distance": 2.495
+    },
+    {
+      "gear": "D",
+      "wheelDeg": 525,
+      "distance": 0.583
+    },
+    {
+      "gear": "R",
+      "wheelDeg": 0,
+      "distance": 0.151
+    }
+  ],
+  "vieille-ville": [
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 15.75
+    },
+    {
+      "gear": "R",
+      "wheelDeg": 531,
+      "distance": 2.822
+    },
+    {
+      "gear": "R",
+      "wheelDeg": -531,
+      "distance": 1.693
+    },
+    {
+      "gear": "D",
+      "wheelDeg": 531,
+      "distance": 0.323
+    },
+    {
+      "gear": "R",
+      "wheelDeg": -531,
+      "distance": 0.806
+    },
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 0.504
+    }
+  ],
+  "supermarche-samedi": [
+    {
+      "gear": "D",
+      "wheelDeg": 120,
+      "distance": 1.2
+    },
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 7.8
+    },
+    {
+      "gear": "D",
+      "wheelDeg": -525,
+      "distance": 6.074
+    },
+    {
+      "gear": "D",
+      "wheelDeg": 0,
+      "distance": 3.089
+    }
+  ]
+}
