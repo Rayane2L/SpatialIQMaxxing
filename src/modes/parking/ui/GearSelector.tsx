@@ -3,12 +3,12 @@ import type { Gear } from '@/core/types/vehicle';
 import { useParking } from '../store/parkingStore';
 
 const GEARS: { g: Gear; label: string; key: string }[] = [
-  { g: 'D', label: 'Drive', key: 'E' },
+  { g: 'D', label: 'Drive', key: 'D' },
   { g: 'N', label: 'Neutre', key: 'N' },
   { g: 'R', label: 'Arrière', key: 'R' },
 ];
 
-export function GearSelector() {
+export function GearSelector({ compact }: { compact?: boolean }) {
   const gear = useParking((s) => s.hud.gear);
   const speed = useParking((s) => s.hud.speed);
   const setGear = useParking((s) => s.setGear);
@@ -22,7 +22,7 @@ export function GearSelector() {
             <button
               key={g}
               onClick={() => setGear(g)}
-              className="relative flex h-11 w-24 items-center justify-between bg-ink-2 px-3 text-left transition-colors duration-150 hover:bg-ink-3 focus-visible:outline-1 focus-visible:outline-accent"
+              className={`relative flex ${compact ? 'h-8' : 'h-10'} w-24 items-center justify-between bg-ink-2 px-3 text-left transition-colors duration-150 hover:bg-ink-3 focus-visible:outline-1 focus-visible:outline-accent`}
             >
               {active && (
                 <motion.span

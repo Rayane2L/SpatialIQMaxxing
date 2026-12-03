@@ -1,17 +1,19 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { clamp } from '@/core/math/vec2';
 import { createProximityBeeper, setSoundEnabled, sfx } from '@/audio/sfx';
-import { ParkingRenderer } from '../render/canvasRenderer';
+import { ParkingRenderer, type ZoomId } from '../render/canvasRenderer';
 import { useParking } from '../store/parkingStore';
 import { useProgress } from '../store/progressStore';
 import { STEP } from './session';
 
+/** Keys map to the action they name: D = Drive, R = Reverse, N = Neutre. Steering/pedals on arrows only. */
 const KEYS = {
-  left: ['ArrowLeft', 'KeyA', 'KeyQ'],
+  left: ['ArrowLeft'],
   right: ['ArrowRight'],
-  throttle: ['ArrowUp', 'KeyW', 'KeyZ'],
-  brake: ['ArrowDown', 'KeyS', 'Space'],
+  throttle: ['ArrowUp'],
+  brake: ['ArrowDown', 'Space'],
 };
+const ZOOM_ORDER: ZoomId[] = ['overview', 'wide', 'near', 'close'];
 
 /** Steering keyboard rates (deg/s of steering wheel). Shift = fine control. */
 const WHEEL_RATE = 420;
@@ -53,8 +55,9 @@ export function useParkingLoop(canvasRef: RefObject<HTMLCanvasElement | null>, h
       held.add(e.code);
       if (e.repeat) return;
       const st = useParking.getState();
+      const prog = useProgress.getState();
       switch (e.code) {
-        case 'KeyE':
+        case 'KeyD':
           st.setGear('D');
           break;
         case 'KeyR':
@@ -70,6 +73,21 @@ export function useParkingLoop(canvasRef: RefObject<HTMLCanvasElement | null>, h
         case 'KeyC':
           session.setWheel(0);
           break;
+        case 'KeyT':
+          prog.setSetting('assistPath', !prog.settings.assistPath);
+          break;
+        case 'KeyM':
+          prog.setSetting('sound', !prog.settings.sound);
+          break;
+        case 'Equal':
+        case 'NumpadAdd':
+        case 'Minus':
+        case 'NumpadSubtract': {
+          const i = ZOOM_ORDER.indexOf(prog.settings.zoom);
+          const step = e.code === 'Minus' || e.code === 'NumpadSubtract' ? -1 : 1;
+          prog.setSetting('zoom', ZOOM_ORDER[Math.max(0, Math.min(ZOOM_ORDER.length - 1, i + step))]!);
+          break;
+        }
         case 'Enter':
           if (session.status === 'failed' || session.status === 'parked') st.restart();
           break;
@@ -101,7 +119,7 @@ export function useParkingLoop(canvasRef: RefObject<HTMLCanvasElement | null>, h
       // ── keyboard → input
       const is = (k: string[]) => k.some((c) => held.has(c));
       const fine = held.has('ShiftLeft') || held.has('ShiftRight');
-      const steerDir = (is(KEYS.right) || held.has('KeyD') ? 1 : 0) - (is(KEYS.left) ? 1 : 0);
+      const steerDir = (is(KEYS.right) ? 1 : 0) - (is(KEYS.left) ? 1 : 0);
       if (steerDir !== 0) session.setWheel(session.input.wheelDeg + steerDir * (fine ? WHEEL_RATE_FINE : WHEEL_RATE) * dt);
       else if (settings.autoCenter && !pointer.wheelGrabbed) {
         const k = 1 - Math.exp(-Math.abs(session.vehicle.speed) * 0.9 * dt);
@@ -147,6 +165,7 @@ export function useParkingLoop(canvasRef: RefObject<HTMLCanvasElement | null>, h
         assistPath: settings.assistPath,
         showPivots: store.hint?.showPivots ?? false,
         ghostTime: ghostStart.current !== null ? now - ghostStart.current : null,
+        zoom: settings.zoom,
       });
 
       // ── HUD publish at ~30 Hz

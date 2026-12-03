@@ -22,6 +22,10 @@
   button {
     cursor: pointer;
   }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-4) transparent;
+  }
 }
 
 @keyframes dash {

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { LevelResult } from '@/core/types/game';
+import type { ZoomId } from '../render/canvasRenderer';
 
 interface Settings {
   sound: boolean;
@@ -8,6 +9,7 @@ interface Settings {
   assistPath: boolean;
   /** Steering wheel self-centres with speed when released (real-car caster). */
   autoCenter: boolean;
+  zoom: ZoomId;
 }
 
 interface ProgressState {
@@ -22,7 +24,7 @@ export const useProgress = create<ProgressState>()(
   persist(
     (set) => ({
       results: {},
-      settings: { sound: true, assistPath: true, autoCenter: false },
+      settings: { sound: true, assistPath: false, autoCenter: false, zoom: 'near' },
       record: (r) =>
         set((s) => {
           const prev = s.results[r.levelId];
@@ -32,6 +34,15 @@ export const useProgress = create<ProgressState>()(
       setSetting: (k, v) => set((s) => ({ settings: { ...s.settings, [k]: v } })),
       reset: () => set({ results: {} }),
     }),
-    { name: 'siq-progress', version: 1 },
+    {
+      name: 'siq-progress',
+      version: 2,
+      // v2: trajectory assist now off by default, zoom preset added
+      migrate: (persisted, version) => {
+        const st = persisted as ProgressState;
+        if (version < 2) st.settings = { ...st.settings, assistPath: false, zoom: 'near' };
+        return st;
+      },
+    },
   ),
 );

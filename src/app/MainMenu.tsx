@@ -58,7 +58,7 @@ function ParkingArt() {
         <rect x="18" y="3" width="30" height="22" rx="3" fill="var(--color-world-car-glass)" />
         <rect x="24" y="5" width="18" height="18" rx="2" fill="var(--color-world-car-body)" />
       </g>
-      <text x="16" y="168" fill="var(--color-fg-lo)" fontFamily="var(--font-mono)" fontSize="9">R = 3.71 m · δmax 35°</text>
+      <text x="16" y="168" fill="var(--color-fg-lo)" fontFamily="var(--font-mono)" fontSize="9">R = 3.71 m   δmax 35°</text>
     </svg>
   );
 }
@@ -80,7 +80,7 @@ function MovingArt() {
       </g>
       <path d="M90 120 A70 30 0 0 1 220 120" stroke="var(--color-accent)" strokeDasharray="3 3" />
       <path d="M216 116 l6 6 l-8 2" stroke="var(--color-accent)" />
-      <text x="16" y="168" fill="var(--color-fg-lo)" fontFamily="var(--font-mono)" fontSize="9">PITCH · ROLL · YAW</text>
+      <text x="16" y="168" fill="var(--color-fg-lo)" fontFamily="var(--font-mono)" fontSize="9">PITCH   ROLL   YAW</text>
     </svg>
   );
 }
@@ -94,7 +94,7 @@ export function MainMenu({ onParking, onMoving }: Props) {
         transition={{ duration: 0.6 }}
         className="mb-12 flex flex-col gap-3"
       >
-        <span className="font-mono text-[10px] tracking-[0.2em] text-fg-lo">ENTRAÎNEMENT VISUO-SPATIAL · v0.1</span>
+        <span className="font-mono text-[10px] tracking-[0.2em] text-fg-lo">ENTRAÎNEMENT VISUO-SPATIAL</span>
         <h1 className="text-[44px] font-medium leading-none tracking-[-0.02em] text-fg-hi">
           SpatialIQ<span className="text-accent">Maxxing</span>
         </h1>

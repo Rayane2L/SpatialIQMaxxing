@@ -7,7 +7,7 @@ type PedalKind = 'throttle' | 'brake';
  * Analog pedal: press and slide down to push harder (depth = pointer travel).
  * Keyboard: ↑ / ↓ (Shift = fine).
  */
-function Pedal({ kind, label, hotkey }: { kind: PedalKind; label: string; hotkey: string }) {
+function Pedal({ kind, label, hotkey, compact }: { kind: PedalKind; label: string; hotkey: string; compact?: boolean }) {
   const value = useParking((s) => s.pointer[kind]);
   const live = useParking((s) => (kind === 'throttle' ? s.session?.input.throttle : s.session?.input.brake) ?? 0);
   const ref = useRef<HTMLDivElement>(null);
@@ -38,7 +38,7 @@ function Pedal({ kind, label, hotkey }: { kind: PedalKind; label: string; hotkey
     <div className="flex flex-col items-center gap-1.5">
       <div
         ref={ref}
-        className="relative h-36 w-14 cursor-ns-resize touch-none overflow-hidden rounded-sm border border-ink-4 bg-ink-2 transition-[border-color] duration-150 hover:border-ink-5"
+        className={`relative ${compact ? 'h-24 w-12' : 'h-32 w-14'} cursor-ns-resize touch-none overflow-hidden rounded-sm border border-ink-4 bg-ink-2 transition-[border-color] duration-150 hover:border-ink-5`}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -67,11 +67,11 @@ function Pedal({ kind, label, hotkey }: { kind: PedalKind; label: string; hotkey
   );
 }
 
-export function Pedals() {
+export function Pedals({ compact }: { compact?: boolean }) {
   return (
     <div className="flex gap-3">
-      <Pedal kind="brake" label="FREIN" hotkey="↓" />
-      <Pedal kind="throttle" label="GAZ" hotkey="↑" />
+      <Pedal kind="brake" label="FREIN" hotkey="↓" compact={compact} />
+      <Pedal kind="throttle" label="GAZ" hotkey="↑" compact={compact} />
     </div>
   );
 }

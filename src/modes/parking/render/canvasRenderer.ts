@@ -17,6 +17,21 @@ import { ackermann, bodyObb, bodyPolygon } from '../physics/vehicleGeometry';
 const C = tokens.color;
 const LIGHT = { x: 0.42, y: 0.62 }; // shadow direction per metre of height
 const PAD = 28;
+/** World margin baked around the playable area (m). */
+const MARGIN = 4;
+/** Max pixels of the baked static layer (memory guard). */
+const MAX_BAKE_PX = 18e6;
+/** How far past the world edge the follow camera may look (m). */
+const EDGE = 1.2;
+
+/** Zoom presets. `span` = metres visible across the longer side of the playfield; overview fits the whole level. */
+export const ZOOM_LEVELS = [
+  { id: 'overview', label: 'Ensemble' },
+  { id: 'wide', label: 'Large', span: 30 },
+  { id: 'near', label: 'Proche', span: 19 },
+  { id: 'close', label: 'Très proche', span: 12.5 },
+] as const;
+export type ZoomId = (typeof ZOOM_LEVELS)[number]['id'];
 
 export interface FrameOptions {
   readonly alpha: number;
@@ -25,6 +40,7 @@ export interface FrameOptions {
   readonly showPivots: boolean;
   /** Seconds since ghost replay started, or null. */
   readonly ghostTime: number | null;
+  readonly zoom: ZoomId;
 }
 
 interface Camera {
@@ -79,6 +95,12 @@ export class ParkingRenderer {
   private cam: Camera = { scale: 1, ox: 0, oy: 0, dpr: 1, w: 0, h: 0 };
   private level: ParkingLevel;
   private spec: VehicleSpec;
+  private zoom: ZoomId = 'near';
+  private cssW = 0;
+  private cssH = 0;
+  /** Smoothed camera centre (world metres). */
+  private focus: Vec2 | null = null;
+  private lastNow = 0;
 
   constructor(canvas: HTMLCanvasElement, level: ParkingLevel, spec: VehicleSpec) {
     this.canvas = canvas;
@@ -92,11 +114,27 @@ export class ParkingRenderer {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.round(cssW * dpr);
     this.canvas.height = Math.round(cssH * dpr);
+    this.cssW = cssW;
+    this.cssH = cssH;
+    this.cam = { ...this.cam, dpr, w: cssW, h: cssH };
+    this.rescale();
+  }
+
+  setZoom(z: ZoomId): void {
+    if (z === this.zoom) return;
+    this.zoom = z;
+    this.rescale();
+  }
+
+  /** Recompute px/m for the zoom preset, then re-bake the static world at that resolution. */
+  private rescale(): void {
+    if (!this.cssW || !this.cssH) return;
     const { width: W, height: H } = this.level.world;
-    const scale = Math.min((cssW - PAD * 2) / W, (cssH - PAD * 2) / H);
-    this.cam = { scale, ox: (cssW - W * scale) / 2, oy: (cssH - H * scale) / 2, dpr, w: cssW, h: cssH };
-    this.staticLayer.width = this.canvas.width;
-    this.staticLayer.height = this.canvas.height;
+    const fit = Math.min((this.cssW - PAD * 2) / W, (this.cssH - PAD * 2) / H);
+    const preset = ZOOM_LEVELS.find((z) => z.id === this.zoom)!;
+    // span = metres visible along the longer screen side (the car stays a large share of the view)
+    const scale = 'span' in preset ? Math.max(fit, Math.max(this.cssW, this.cssH) / preset.span) : fit;
+    this.cam = { ...this.cam, scale };
     this.bakeStatic();
   }
 
@@ -118,12 +156,20 @@ export class ParkingRenderer {
   /* ───────────────────────── static layer ───────────────────────── */
 
   private bakeStatic() {
+    const { width: W, height: H } = this.level.world;
+    const live = this.cam;
+    // bake the whole world (+ margin) once at the current scale; dpr capped for memory
+    const cssW = (W + 2 * MARGIN) * live.scale;
+    const cssH = (H + 2 * MARGIN) * live.scale;
+    const dpr = Math.min(live.dpr, Math.sqrt(MAX_BAKE_PX / (cssW * cssH)));
+    this.staticLayer.width = Math.ceil(cssW * dpr);
+    this.staticLayer.height = Math.ceil(cssH * dpr);
+    this.cam = { scale: live.scale, ox: MARGIN * live.scale, oy: MARGIN * live.scale, dpr, w: cssW, h: cssH };
     const ctx = this.staticLayer.getContext('2d')!;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = C.ink['0'];
     ctx.fillRect(0, 0, this.staticLayer.width, this.staticLayer.height);
     this.applyCamera(ctx);
-    const { width: W, height: H } = this.level.world;
 
     // world frame
     ctx.save();
@@ -146,7 +192,7 @@ export class ParkingRenderer {
     ctx.lineWidth = this.px(1);
     ctx.strokeStyle = C.ink['4'];
     ctx.strokeRect(0, 0, W, H);
-    this.drawScaleBar(ctx);
+    this.cam = live;
   }
 
   private drawArea(ctx: CanvasRenderingContext2D, a: Area) {
@@ -355,29 +401,64 @@ export class ParkingRenderer {
     ctx.restore();
   }
 
+  /** Screen-space scale bar (bottom-left), 1 m ticks. */
   private drawScaleBar(ctx: CanvasRenderingContext2D) {
-    const H = this.level.world.height;
-    const y = H + this.px(14);
+    const { dpr, scale, h } = this.cam;
+    const metres = scale > 40 ? 2 : 5;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const x0 = 20;
+    const y = h - 20;
     ctx.strokeStyle = C.fg.lo;
-    ctx.lineWidth = this.px(1);
-    line(ctx, 0, y, 5, y);
-    for (let i = 0; i <= 5; i++) line(ctx, i, y - this.px(i % 5 === 0 ? 4 : 2), i, y);
+    ctx.lineWidth = 1;
+    line(ctx, x0, y, x0 + metres * scale, y);
+    for (let i = 0; i <= metres; i++) line(ctx, x0 + i * scale, y - (i === 0 || i === metres ? 5 : 3), x0 + i * scale, y);
     ctx.fillStyle = C.fg.lo;
-    ctx.font = `${this.px(10)}px ${tokens.font.mono}`;
-    ctx.textBaseline = 'top';
-    ctx.fillText('0', -this.px(2), y + this.px(3));
-    ctx.fillText('5 m', 5 - this.px(6), y + this.px(3));
+    ctx.font = `10px ${tokens.font.mono}`;
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(`${metres} m`, x0 + metres * scale + 6, y + 1);
+  }
+
+  /** Follow-camera: car + look-ahead along motion, pulled slightly toward the target spot, clamped to the world. */
+  private updateCamera(s: ParkingSession, pose: Pose, now: number) {
+    const { width: W, height: H } = this.level.world;
+    const { scale } = this.cam;
+    const vw = this.cssW / scale;
+    const vh = this.cssH / scale;
+    const ahead = s.vehicle.speed * 0.9;
+    const car = { x: pose.x + Math.cos(pose.heading) * (ahead + 1.3), y: pose.y + Math.sin(pose.heading) * (ahead + 1.3) };
+    const spot = s.level.spot.obb.center;
+    const d = Math.hypot(spot.x - car.x, spot.y - car.y);
+    const pull = d < 14 ? 0.3 : 0.12;
+    // keep the car inside the central part of the view whatever the pull
+    const ox = Math.max(-vw * 0.22, Math.min(vw * 0.22, (spot.x - car.x) * pull));
+    const oy = Math.max(-vh * 0.22, Math.min(vh * 0.22, (spot.y - car.y) * pull));
+    let target = { x: car.x + ox, y: car.y + oy };
+    const clampAxis = (c: number, view: number, size: number) =>
+      view >= size + 2 * EDGE ? size / 2 : Math.min(Math.max(c, view / 2 - EDGE), size + EDGE - view / 2);
+    target = { x: clampAxis(target.x, vw, W), y: clampAxis(target.y, vh, H) };
+    const dt = this.lastNow ? Math.min(0.1, now - this.lastNow) : 1;
+    this.lastNow = now;
+    const k = this.focus ? 1 - Math.exp(-dt * 5) : 1;
+    const f = this.focus ?? target;
+    this.focus = { x: f.x + (target.x - f.x) * k, y: f.y + (target.y - f.y) * k };
+    this.cam = { ...this.cam, ox: this.cssW / 2 - this.focus.x * scale, oy: this.cssH / 2 - this.focus.y * scale };
   }
 
   /* ───────────────────────── dynamic frame ───────────────────────── */
 
   draw(s: ParkingSession, o: FrameOptions): void {
     const ctx = this.ctx;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(this.staticLayer, 0, 0);
-    this.applyCamera(ctx);
-
+    this.setZoom(o.zoom);
     const pose = interpPose(s.prevPose, s.vehicle.pose, o.alpha);
+    this.updateCamera(s, pose, o.now);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = C.ink['0'];
+    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    this.applyCamera(ctx);
+    const { width: W, height: H } = this.level.world;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(this.staticLayer, -MARGIN, -MARGIN, W + 2 * MARGIN, H + 2 * MARGIN);
+
     this.drawSpot(s, o.now);
     if (o.showPivots) this.drawPivots(s);
     if (o.ghostTime !== null) this.drawGhost(s, o.ghostTime);
@@ -388,6 +469,7 @@ export class ParkingRenderer {
     this.drawPlayer(s, pose);
     if (s.status !== 'failed') this.drawClearance(s);
     if (s.status === 'failed' && s.contact) this.drawContact(s, o.now);
+    this.drawScaleBar(ctx);
   }
 
   private drawSpot(s: ParkingSession, now: number) {
@@ -500,7 +582,7 @@ export class ParkingRenderer {
       ctx.arc(p.x, p.y, this.px(4), 0, Math.PI * 2);
       ctx.fillStyle = C.accent.DEFAULT;
       ctx.fill();
-      const label = `${i} · ${st.gear} · ${wheelLabel(st.wheelDeg)}`;
+      const label = `${i}  ${st.gear}  ${wheelLabel(st.wheelDeg)}`;
       const tw = ctx.measureText(label).width;
       // stagger labels so clustered pivots stay legible
       const lx = p.x + this.px(10);

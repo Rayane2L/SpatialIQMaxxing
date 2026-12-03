@@ -27,10 +27,17 @@ Liens : [[Project-Overview]] · [[Architectural-Decisions]] · [[Pending-Tasks]]
 - Audio WebAudio synthétisé : crans de volant, rapport, impact, radar de recul, succès.
 - Vérifié dans le navigateur : conduite, trajectoire, échec → indice palier 1/2/3, fantôme, validation 3 étoiles.
 
+## Session 2 (2026-12-03) — retours UX
+- **Caméra de suivi zoomée** : la voiture est au centre (anticipation dans le sens de marche, légère attirance vers la place, bornée au monde). 4 préréglages : Ensemble / Large (30 m) / Proche (19 m, défaut) / Très proche (12,5 m), mesurés sur le grand côté du terrain. Décor pré-rendu sur tout le monde (mémoire plafonnée à 18 Mpx), échelle affichée à l'écran.
+- **Barre latérale gauche** : situation, objectif, options (interrupteurs : trajectoire prédite, auto-centrage, son ; zoom segmenté), commandes. Repliable sous 1024 px (bouton « Options »).
+- **Aide à la trajectoire désactivée par défaut** (migration du stockage v1 → v2).
+- Suppression des séparateurs « · » dans toute l'UI.
+- Cockpit compact si la fenêtre fait moins de 820 px de haut.
+
 ## Points d'attention ⚠️
 - Les niveaux 6 & 9 ont une clearance de référence de 9–11 cm : très durs à la main, à valider en playtest (élargir de 10 cm si frustrant).
 - Hook debug dev : `window.__siq` (store Zustand) — absent en prod.
-- Contrôles clavier : ←/→ (A/Q/D) volant, Maj = fin, ↑ gaz, ↓/Espace frein, E/N/R rapports, Tab D↔R, C centre, Entrée rejouer, Échap sortir.
+- Contrôles clavier (touche = action) : **D** Drive, **R** marche arrière, **N** neutre, Tab bascule D↔R, ←/→ volant (Maj = fin), ↑ gaz, ↓/Espace frein, C centre, **T** trajectoire, **M** son, **+/−** zoom, Entrée rejouer, Échap sortir.
 - Le volant n'a pas de retour de force ; option « Auto-centrage » (désactivée par défaut).
 
 ## Prochaine session — reprendre ici

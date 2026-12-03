@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { dist } from '@/core/math/vec2';
 import { CAMPAIGN, levelById } from '../levels/campaign';
@@ -11,6 +11,7 @@ import { Hud } from './Hud';
 import { Pedals } from './Pedals';
 import { FailurePanel, SuccessPanel } from './ResultPanels';
 import { SteeringWheel } from './SteeringWheel';
+import { ZOOM_LEVELS, type ZoomId } from '../render/canvasRenderer';
 
 interface Props {
   levelId: string;
@@ -28,8 +29,8 @@ export function ParkingScreen({ levelId, onExit, onLevel }: Props) {
   const score = useParking((s) => s.hud.score);
   const hint = useParking((s) => s.hint);
   const record = useProgress((s) => s.record);
-  const settings = useProgress((s) => s.settings);
-  const setSetting = useProgress((s) => s.setSetting);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const compact = useShortViewport(820);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
 
@@ -89,77 +90,220 @@ export function ParkingScreen({ levelId, onExit, onLevel }: Props) {
         <div className="flex items-baseline gap-3">
           <span className="font-mono text-[11px] text-accent">{String(level.index + 1).padStart(2, '0')}</span>
           <h1 className="text-[15px] font-medium text-fg-hi">{level.title}</h1>
-          <span className="hidden text-[12px] text-fg-lo lg:inline">{level.situation}</span>
         </div>
-        <div className="ml-auto flex items-center gap-4 font-mono text-[10px] text-fg-lo">
-          <span>{spec.label.toUpperCase()} · {spec.length.toFixed(2)} × {spec.width.toFixed(2)} m</span>
-          <span className="text-fg-faint">|</span>
-          <span>{DIFF[level.difficulty]?.toUpperCase()}</span>
-          <Toggle label="TRAJECTOIRE" on={settings.assistPath} onChange={(v) => setSetting('assistPath', v)} />
-          <Toggle label="AUTO-CENTRAGE" on={settings.autoCenter} onChange={(v) => setSetting('autoCenter', v)} />
-          <Toggle label="SON" on={settings.sound} onChange={(v) => setSetting('sound', v)} />
-        </div>
+        <button
+          onClick={() => setOptionsOpen((v) => !v)}
+          className="ml-auto rounded-xs border border-ink-4 bg-ink-2 px-3 py-1.5 text-[12px] text-fg-hi transition-colors hover:border-ink-5 lg:hidden"
+          aria-expanded={optionsOpen}
+        >
+          Options
+        </button>
       </header>
 
-      {/* playfield */}
-      <div ref={hostRef} className="relative min-h-0 overflow-hidden">
-        <canvas ref={canvasRef} className="absolute inset-0 block" />
-        <div className="pointer-events-none absolute right-5 top-4">
-          <Hud level={level} />
+      <div className="relative grid min-h-0 grid-cols-1 lg:grid-cols-[296px_1fr]">
+        <div
+          className={`${optionsOpen ? 'flex' : 'hidden'} absolute inset-y-0 left-0 z-20 w-[296px] shadow-[24px_0_60px_-20px_rgba(0,0,0,0.8)] lg:static lg:z-auto lg:flex lg:shadow-none`}
+        >
+          <Sidebar level={level} specLabel={spec.label} dims={`${spec.length.toFixed(2)} × ${spec.width.toFixed(2)} m`} />
         </div>
-        <AnimatePresence>
-          {status === 'ready' && (
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 6 }}
-              className="pointer-events-none absolute left-5 top-4 max-w-[360px] rounded-xs border border-ink-4 bg-ink-1/94 p-4"
-            >
-              <p className="mb-2 font-mono text-[10px] tracking-[0.16em] text-accent">BRIEFING</p>
-              <ul className="flex flex-col gap-1.5 text-[12px] leading-relaxed text-fg-mid">
-                {level.briefing.map((b) => (
-                  <li key={b} className="flex gap-2">
-                    <span className="mt-[7px] h-px w-2 shrink-0 bg-fg-lo" />
-                    {b}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 font-mono text-[10px] leading-relaxed text-fg-lo">
-                E/R/N rapport · ←→ volant (Maj = fin) · ↑ gaz · ↓ frein · C centrer
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        <div className="pointer-events-none absolute bottom-4 right-5 top-24 flex items-end">
-          <AnimatePresence mode="wait">
-            {status === 'failed' && <FailurePanel key="fail" level={level} onExit={onExit} />}
-            {status === 'parked' && (
-              <SuccessPanel key="ok" level={level} onExit={onExit} onNext={next ? () => onLevel(next.id) : null} />
-            )}
-          </AnimatePresence>
-        </div>
-        {hint?.showPivots && status !== 'failed' && (
-          <div className="pointer-events-none absolute bottom-4 left-5 rounded-xs border border-accent/30 bg-ink-1/90 px-3 py-2 font-mono text-[10px] text-accent">
-            REPÈRES ACTIFS · {hint.ghostAvailable ? 'démo fantôme disponible après échec' : 'suis les points de pivot'}
+
+        {/* playfield */}
+        <div ref={hostRef} className="relative min-h-0 overflow-hidden">
+          <canvas ref={canvasRef} className="absolute inset-0 block" />
+          <div className="pointer-events-none absolute right-5 top-4">
+            <Hud level={level} />
           </div>
-        )}
+          <div className="pointer-events-none absolute bottom-4 right-5 top-24 flex items-end">
+            <AnimatePresence mode="wait">
+              {status === 'failed' && <FailurePanel key="fail" level={level} onExit={onExit} />}
+              {status === 'parked' && (
+                <SuccessPanel key="ok" level={level} onExit={onExit} onNext={next ? () => onLevel(next.id) : null} />
+              )}
+            </AnimatePresence>
+          </div>
+          {hint?.showPivots && status !== 'failed' && (
+            <div className="pointer-events-none absolute left-5 top-4 rounded-xs border border-accent/30 bg-ink-1/90 px-3 py-2 text-[12px] text-accent">
+              Repères actifs : {hint.ghostAvailable ? 'démonstration fantôme disponible après un échec' : 'suis les points de pivot'}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* cockpit */}
-      <footer className="flex items-end justify-center gap-10 border-t border-ink-3 bg-ink-1 px-6 pb-4 pt-4">
-        <GearSelector />
-        <SteeringWheel size={176} target={wheelTarget} />
-        <Pedals />
+      <footer className="flex items-end justify-center gap-10 border-t border-ink-3 bg-ink-1 px-6 py-3">
+        <GearSelector compact={compact} />
+        <SteeringWheel size={compact ? 128 : 168} target={wheelTarget} />
+        <Pedals compact={compact} />
       </footer>
     </div>
   );
 }
 
-function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
+const ZOOMS: { id: ZoomId; label: string }[] = ZOOM_LEVELS.map((z) => ({ id: z.id, label: z.label }));
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <button onClick={() => onChange(!on)} className="flex items-center gap-1.5 transition-colors hover:text-fg-mid" aria-pressed={on}>
-      <span className={`h-1.5 w-1.5 rounded-full ${on ? 'bg-accent' : 'bg-ink-5'}`} />
-      {label}
+    <section className="flex flex-col gap-3 border-b border-ink-3 px-5 py-5 last:border-b-0">
+      <h2 className="font-mono text-[10px] tracking-[0.16em] text-fg-lo">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Kbd({ children }: { children: React.ReactNode }) {
+  return (
+    <kbd className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-xs border border-ink-4 bg-ink-2 px-1.5 font-mono text-[11px] text-fg-hi">
+      {children}
+    </kbd>
+  );
+}
+
+function Switch({ label, detail, on, onChange, hotkey }: { label: string; detail: string; on: boolean; onChange: (v: boolean) => void; hotkey?: string }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+      className="group flex w-full items-start gap-3 rounded-xs px-1 py-1 text-left transition-colors hover:bg-ink-2 focus-visible:outline-1 focus-visible:outline-accent"
+    >
+      <span className={`relative mt-0.5 h-[18px] w-[32px] shrink-0 rounded-full border transition-colors duration-200 ${on ? 'border-accent bg-accent/25' : 'border-ink-5 bg-ink-2'}`}>
+        <motion.span
+          className={`absolute top-[2px] h-3 w-3 rounded-full ${on ? 'bg-accent' : 'bg-fg-lo'}`}
+          animate={{ left: on ? 16 : 2 }}
+          transition={{ type: 'spring', stiffness: 700, damping: 38 }}
+        />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex items-center justify-between gap-2">
+          <span className={`text-[13px] ${on ? 'text-fg-hi' : 'text-fg-mid'}`}>{label}</span>
+          {hotkey && <Kbd>{hotkey}</Kbd>}
+        </span>
+        <span className="text-[11px] leading-snug text-fg-lo">{detail}</span>
+      </span>
     </button>
   );
+}
+
+function Sidebar({ level, specLabel, dims }: { level: ReturnType<typeof levelById>; specLabel: string; dims: string }) {
+  const settings = useProgress((s) => s.settings);
+  const setSetting = useProgress((s) => s.setSetting);
+  const { timeLimit, maxManeuvers } = level.constraints;
+  return (
+    <aside className="flex min-h-0 w-full flex-col overflow-y-auto border-r border-ink-3 bg-ink-1">
+      <Section title="SITUATION">
+        <p className="text-[13px] leading-relaxed text-fg-mid">{level.situation}</p>
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xs border border-ink-3 bg-ink-3 text-[11px]">
+          <div className="bg-ink-1 px-2.5 py-2">
+            <dt className="text-fg-lo">Véhicule</dt>
+            <dd className="text-fg-hi">{specLabel}</dd>
+          </div>
+          <div className="bg-ink-1 px-2.5 py-2">
+            <dt className="text-fg-lo">Gabarit</dt>
+            <dd className="font-mono text-fg-hi">{dims}</dd>
+          </div>
+          <div className="bg-ink-1 px-2.5 py-2">
+            <dt className="text-fg-lo">Difficulté</dt>
+            <dd className="text-fg-hi">{DIFF[level.difficulty]}</dd>
+          </div>
+          <div className="bg-ink-1 px-2.5 py-2">
+            <dt className="text-fg-lo">Contraintes</dt>
+            <dd className="text-fg-hi">
+              {timeLimit === undefined && maxManeuvers === undefined
+                ? 'Aucune'
+                : [timeLimit !== undefined && `${timeLimit} s`, maxManeuvers !== undefined && `${maxManeuvers} reprises`].filter(Boolean).join(', ')}
+            </dd>
+          </div>
+        </dl>
+      </Section>
+
+      <Section title="OBJECTIF">
+        <ul className="flex flex-col gap-2 text-[12px] leading-relaxed text-fg-mid">
+          {level.briefing.map((b) => (
+            <li key={b} className="flex gap-2.5">
+              <span className="mt-[8px] h-px w-2.5 shrink-0 bg-accent" />
+              {b}
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="OPTIONS">
+        <div className="flex flex-col gap-1.5">
+          <Switch
+            label="Trajectoire prédite"
+            detail="Affiche l’arc de l’essieu et le balayage du pare-chocs avant."
+            on={settings.assistPath}
+            onChange={(v) => setSetting('assistPath', v)}
+            hotkey="T"
+          />
+          <Switch
+            label="Auto-centrage du volant"
+            detail="Le volant revient seul au centre quand tu le lâches en roulant."
+            on={settings.autoCenter}
+            onChange={(v) => setSetting('autoCenter', v)}
+          />
+          <Switch label="Son" detail="Crans du volant, radar de recul, impacts." on={settings.sound} onChange={(v) => setSetting('sound', v)} hotkey="M" />
+        </div>
+        <div className="flex flex-col gap-2 pt-1">
+          <span className="flex items-center justify-between text-[13px] text-fg-mid">
+            Zoom
+            <span className="flex gap-1">
+              <Kbd>−</Kbd>
+              <Kbd>+</Kbd>
+            </span>
+          </span>
+          <div className="grid grid-cols-4 gap-px overflow-hidden rounded-xs border border-ink-4 bg-ink-4">
+            {ZOOMS.map((z) => (
+              <button
+                key={z.id}
+                onClick={() => setSetting('zoom', z.id)}
+                className={`px-1 py-1.5 text-[11px] transition-colors ${settings.zoom === z.id ? 'bg-accent text-ink-0' : 'bg-ink-2 text-fg-mid hover:bg-ink-3'}`}
+              >
+                {z.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      <Section title="COMMANDES">
+        <ul className="flex flex-col gap-2 text-[12px] text-fg-mid">
+          <KeyRow keys={['D']} label="Drive" />
+          <KeyRow keys={['R']} label="Marche arrière" />
+          <KeyRow keys={['N']} label="Neutre" />
+          <KeyRow keys={['←', '→']} label="Volant (Maj pour affiner)" />
+          <KeyRow keys={['↑']} label="Accélérateur" />
+          <KeyRow keys={['↓']} label="Frein (ou Espace)" />
+          <KeyRow keys={['C']} label="Centrer le volant" />
+          <KeyRow keys={['Entrée']} label="Rejouer" />
+          <KeyRow keys={['Échap']} label="Quitter le niveau" />
+        </ul>
+        <p className="text-[11px] leading-snug text-fg-lo">Pour valider, arrête-toi dans la place en gardant le frein appuyé ou en passant au neutre.</p>
+      </Section>
+    </aside>
+  );
+}
+
+function KeyRow({ keys, label }: { keys: string[]; label: string }) {
+  return (
+    <li className="flex items-center gap-3">
+      <span className="flex w-[64px] shrink-0 gap-1">
+        {keys.map((k) => (
+          <Kbd key={k}>{k}</Kbd>
+        ))}
+      </span>
+      {label}
+    </li>
+  );
+}
+
+/** True when the window is too short to give both the cockpit and the playfield full size. */
+function useShortViewport(threshold: number): boolean {
+  const [short, setShort] = useState(() => window.innerHeight < threshold);
+  useEffect(() => {
+    const on = () => setShort(window.innerHeight < threshold);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, [threshold]);
+  return short;
 }

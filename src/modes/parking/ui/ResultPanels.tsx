@@ -38,7 +38,7 @@ export function FailurePanel({ level, onExit }: { level: ParkingLevel; onExit: (
   return (
     <motion.aside {...panel} className="pointer-events-auto flex w-[380px] flex-col gap-4 rounded-sm border border-ink-4 bg-ink-1/96 p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-sm">
       <header className="flex items-center justify-between">
-        <span className="font-mono text-[10px] tracking-[0.16em] text-signal-err">ÉCHEC · {causeLabel}</span>
+        <span className="font-mono text-[10px] tracking-[0.16em] text-signal-err">{causeLabel}</span>
         <span className="font-mono text-[10px] text-fg-lo">essai #{fails}</span>
       </header>
       <div className="flex flex-col gap-2">
@@ -101,7 +101,7 @@ export function SuccessPanel({ level, onNext, onExit }: { level: ParkingLevel; o
   return (
     <motion.aside {...panel} className="pointer-events-auto flex w-[380px] flex-col gap-5 rounded-sm border border-ink-4 bg-ink-1/96 p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-sm">
       <header className="flex items-center justify-between">
-        <span className="font-mono text-[10px] tracking-[0.16em] text-signal-ok">GARÉ · NIVEAU {level.index + 1}</span>
+        <span className="font-mono text-[10px] tracking-[0.16em] text-signal-ok">NIVEAU {level.index + 1} RÉUSSI</span>
         <span className="font-mono text-[10px] text-fg-lo">{hud.time.toFixed(1)} s</span>
       </header>
       <div className="flex items-end gap-3">

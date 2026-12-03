@@ -68,11 +68,9 @@ export function LevelSelect({ onPlay, onBack }: { onPlay: (id: string) => void; 
                     )}
                   </span>
                   <span className={`text-[12px] leading-snug ${unlocked ? 'text-fg-mid' : 'text-fg-faint'}`}>{l.situation}</span>
-                  <span className="mt-1 flex items-center gap-3 font-mono text-[10px] text-fg-lo">
+                  <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap font-mono text-[10px] text-fg-lo">
                     <span>{KIND[l.kind]}</span>
-                    <span className="text-fg-faint">·</span>
                     <span>{spec.label}</span>
-                    <span className="text-fg-faint">·</span>
                     <span className="flex gap-0.5" aria-label={`Difficulté ${l.difficulty}/5`}>
                       {[1, 2, 3, 4, 5].map((d) => (
                         <span key={d} className={`h-2 w-1 ${d <= l.difficulty ? 'bg-fg-mid' : 'bg-ink-4'}`} />
@@ -94,7 +92,7 @@ export function LevelSelect({ onPlay, onBack }: { onPlay: (id: string) => void; 
                       </svg>
                     ))}
                   </span>
-                  {res && <span className="font-mono text-[10px] text-fg-lo">{res.timeSec.toFixed(1)} s · {res.precision}%</span>}
+                  {res && <span className="font-mono text-[10px] text-fg-lo">{res.timeSec.toFixed(1)} s, {res.precision}%</span>}
                 </span>
               </button>
             </motion.li>

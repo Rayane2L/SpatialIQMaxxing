@@ -4,7 +4,7 @@ export function MovingPlaceholder({ onBack }: { onBack: () => void }) {
       <button onClick={onBack} className="self-start text-[12px] text-fg-lo hover:text-fg-hi">
         ← Modes
       </button>
-      <p className="font-mono text-[10px] tracking-[0.16em] text-accent">MODE 02 · EN CONSTRUCTION</p>
+      <p className="font-mono text-[10px] tracking-[0.16em] text-accent">EN CONSTRUCTION</p>
       <h1 className="text-[26px] font-medium text-fg-hi">Déménagement tridimensionnel</h1>
       <p className="text-[13px] leading-relaxed text-fg-mid">
         Rotation mentale 3D : faire passer une table en L, un canapé d’angle ou une armoire à pieds par des couloirs, escaliers et
